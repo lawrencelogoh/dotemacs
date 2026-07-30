@@ -300,20 +300,50 @@
 ;; Colors are from https://protesilaos.com/emacs/modus-themes-colors
 
 
-(defun my/org-sort-custom ()
-  "Sort Org entries so DOING is first, DONE is last."
-  (interactive)
-  (org-sort-entries nil ?f
-                    (lambda ()
-                      (let ((state (org-get-todo-state)))
-                        (cond
-                         ((equal state "DOING") 0)
-                         ((equal state "TODO") 1)
-                         ((equal state "WAITING") 2)
-                         ((equal state "DONE") 3)
-                         (t 4))))))
+;; (defun my/org-sort-custom ()
+;;   "Sort Org entries so DOING is first, DONE is last."
+;;   (interactive)
+;;   (org-sort-entries nil ?f
+;;                     (lambda ()
+;;                       (let ((state (org-get-todo-state)))
+;;                         (cond
+;;                          ((equal state "DOING") 0)
+;;                          ((equal state "TODO") 1)
+;;                          ((equal state "WAITING") 2)
 
-(define-key org-mode-map (kbd "C-c s") #'my/org-sort-custom)
+;;        ((equal state "DONE") 3)
+;;                          (t 4))))))
+
+(defun my/org-sort-custom (descending)
+  "Sort Org entries by TODO state.
+If DESCENDING is non-nil, reverse the order."
+  (interactive "P")
+  (org-sort-entries
+   nil ?f
+   (lambda ()
+     (let ((state (org-get-todo-state)))
+       (let ((pos (or (cl-position state org-todo-keywords-1 :test #'equal)
+                      999)))
+         (if descending
+             (- pos)
+           pos))))))
+
+(defun my/org-sort-custom-ascending ()
+  "Sort Org entries by TODO state ascending."
+  (interactive)
+  (my/org-sort-custom nil))
+
+(defun my/org-sort-custom-descending ()
+  "Sort Org entries by TODO state descending."
+  (interactive)
+  (my/org-sort-custom t))
+
+(define-prefix-command 'my/org-sort-map)
+
+(define-key org-mode-map (kbd "C-c s") 'my/org-sort-map)
+
+(define-key my/org-sort-map (kbd "a") #'my/org-sort-custom-ascending)
+(define-key my/org-sort-map (kbd "d") #'my/org-sort-custom-descending)
 (setq org-log-into-drawer t)
 
 ;; Capture
