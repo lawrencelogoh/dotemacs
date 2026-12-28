@@ -59,6 +59,7 @@
 (use-package gdscript-mode)
 (use-package gdshader-mode)
 (use-package ghostel)
+(use-package agent-shell)
 (use-package odin-ts-mode
   :straight (:host github :repo "Sampie159/odin-ts-mode"))
 
