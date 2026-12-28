@@ -57,7 +57,11 @@
 
 (use-package auctex)
 (use-package gdscript-mode)
+(use-package gdshader-mode)
 (use-package ghostel)
+(use-package odin-ts-mode
+  :straight (:host github :repo "Sampie159/odin-ts-mode"))
+
 (use-package jtsx
   :ensure t
   :mode (("\\.jsx?\\'" . jtsx-jsx-mode)
@@ -553,20 +557,33 @@ If DESCENDING is non-nil, reverse the order."
       '((typescript . ("https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src"))
         (tsx . ("https://github.com/tree-sitter/tree-sitter-typescript" "master" "tsx/src"))
         (python . ("https://github.com/tree-sitter/tree-sitter-python"))
-	  (rust . ("https://github.com/tree-sitter/tree-sitter-rust"))
-	  (haskell . ("https://github.com/tree-sitter/tree-sitter-haskell"))
+	(rust . ("https://github.com/tree-sitter/tree-sitter-rust"))
+	(haskell . ("https://github.com/tree-sitter/tree-sitter-haskell"))
+	(jsdoc . ("https://github.com/tree-sitter/tree-sitter-jsdoc"))
+	(odin . ("https://github.com/tree-sitter-grammars/tree-sitter-odin"))
 	  ))
 
 (dolist (source treesit-language-source-alist)
   (unless (treesit-ready-p (car source))
     (treesit-install-language-grammar (car source))))
 
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '((js-mode js-ts-mode typescript-mode typescript-ts-mode tsx-ts-mode)
+                 . ("tsc" "--lsp" "--stdio")))
+
+  (add-to-list 'eglot-server-programs
+               '((html-mode html-ts-mode)
+                 . ("superhtml" "lsp" "--syntax-only")))
+
+  )
 ;; (add-to-list 'auto-mode-alist '("\\.ts\\'" . typescript-ts-mode))
 ;; (add-to-list 'auto-mode-alist '("\\.tsx\\'" . tsx-ts-mode))
 (add-to-list 'major-mode-remap-alist '(python-mode . python-ts-mode))
 (add-to-list 'auto-mode-alist '("\\.rs\\'" . rust-ts-mode))
 (add-to-list 'auto-mode-alist '("\\.hs\\'" . haskell-ts-mode))
 (add-to-list 'auto-mode-alist '("\\.nix\\'" . nix-ts-mode))
+(add-to-list 'auto-mode-alist '("\\.odin\\'" . odin-ts-mode))
 
 
 
@@ -584,6 +601,8 @@ If DESCENDING is non-nil, reverse the order."
  'org-babel-load-languages
  '((mermaid . t) (python . t) (shell . t) (C . t) (js . t)))
 
+
+
 ;; projects
 
 
@@ -594,32 +613,6 @@ If DESCENDING is non-nil, reverse the order."
 
 ;; Apply the advice to project-shell
 (advice-add 'project-shell :around #'project-shell-override)
-
-;; Formatting modes
-(reformatter-define go-format
-  :program "gofmt"
-  :lighter " GF")
-
-
-(reformatter-define python-format
-  :program "black"
-  :args '("-")
-  :lighter " PYF")
-
-(reformatter-define js-format
-  :program "prettier"
-  :args '("--write" "--parser" "babel")
-  :lighter " JSF")
-
-(reformatter-define ts-format
-  :program "prettier"
-  :args '("--write" "--parser" "babel-ts")
-  :lighter " TSF")
-
-(add-hook 'jtsx-jsx-mode-hook 'js-format-on-save-mode)
-(add-hook 'jtsx-tsx-mode-hook 'ts-format-on-save-mode)
-(add-hook 'jtsx-typescript-mode-hook 'ts-format-on-save-mode)
-
 
 ;; general hooks
 (add-hook 'prog-mode-hook 'display-line-numbers-mode)
